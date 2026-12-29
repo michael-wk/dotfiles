@@ -19,6 +19,18 @@ vim.api.nvim_create_autocmd("LspAttach", {
 vim.lsp.config("clangd", {
   cmd = { "clangd" },
   filetypes = { "c", "cpp" },
+  root_markers = { "compile_commands.json", ".git" },
+  before_init = function(params, config)
+    -- A compile_commands.json in the project root may have been rewritten with
+    -- /mnt/c paths for WSL. On Windows, use the original from build/ instead.
+    if vim.fn.has("win32") == 1 and config.root_dir then
+      local build = vim.fs.joinpath(config.root_dir, "build")
+      if vim.uv.fs_stat(vim.fs.joinpath(build, "compile_commands.json")) then
+        params.initializationOptions = vim.tbl_extend("force",
+          params.initializationOptions or {}, { compilationDatabasePath = build })
+      end
+    end
+  end,
 })
 
 vim.lsp.enable("clangd")
