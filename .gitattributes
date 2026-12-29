@@ -1,0 +1,3 @@
+# Keep LF everywhere so bashrc and tmux.conf still work on Linux after
+# being checked out or edited on Windows.
+* text=auto eol=lf
